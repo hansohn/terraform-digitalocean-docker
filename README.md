@@ -1,67 +1,55 @@
 <div align="center">
   <h1>terraform-digitalocean-docker</h1>
-  <p>Terraform DigitalOcean Docker image</p>
+  <p>Terraform DigitalOcean Docker image with doctl, for development and CI/CD.</p>
   <p>
-    <!-- Build Status -->
-    <a href="https://github.com/hansohn/terraform-digitalocean-docker/actions/workflows/docker.yml"><img src="https://img.shields.io/github/actions/workflow/status/hansohn/terraform-digitalocean-docker/docker.yml?style=for-the-badge"></a>
-    <!-- Github Tag -->
-    <a href="https://gitHub.com/hansohn/terraform-digitalocean-docker/tags/"><img src="https://img.shields.io/github/tag/hansohn/terraform-digitalocean-docker.svg?style=for-the-badge"></a>
+    <!-- CI -->
+    <a href="https://github.com/hansohn/terraform-digitalocean-docker/actions/workflows/docker.yml"><img alt="CI" src="https://img.shields.io/github/actions/workflow/status/hansohn/terraform-digitalocean-docker/docker.yml?branch=main&label=CI&style=for-the-badge"></a>
+    <!-- Tag -->
+    <a href="https://github.com/hansohn/terraform-digitalocean-docker/tags"><img alt="Tag" src="https://img.shields.io/github/v/tag/hansohn/terraform-digitalocean-docker?sort=semver&style=for-the-badge"></a>
     <!-- Docker Pulls -->
-    <a href="https://hub.docker.com/r/hansohn/terraform-digitalocean"><img src="https://img.shields.io/docker/pulls/hansohn/terraform-digitalocean.svg?style=for-the-badge"></a>
+    <a href="https://hub.docker.com/r/hansohn/terraform-digitalocean"><img alt="Docker Pulls" src="https://img.shields.io/docker/pulls/hansohn/terraform-digitalocean.svg?style=for-the-badge"></a>
     <!-- Docker Image Size -->
-    <a href="https://hub.docker.com/r/hansohn/terraform-digitalocean"><img src="https://img.shields.io/docker/image-size/hansohn/terraform-digitalocean/latest.svg?style=for-the-badge"></a>
+    <a href="https://hub.docker.com/r/hansohn/terraform-digitalocean"><img alt="Image Size" src="https://img.shields.io/docker/image-size/hansohn/terraform-digitalocean/latest.svg?style=for-the-badge"></a>
     <!-- License -->
-    <a href="https://github.com/hansohn/terraform-digitalocean-docker/blob/main/LICENSE"><img src="https://img.shields.io/github/license/hansohn/terraform-digitalocean-docker.svg?style=for-the-badge"></a>
+    <a href="https://github.com/hansohn/terraform-digitalocean-docker/blob/main/LICENSE"><img alt="License" src="https://img.shields.io/github/license/hansohn/terraform-digitalocean-docker?style=for-the-badge"></a>
+  </p>
+  <p>
+    <a href="#quick-start">Quick Start</a> •
+    <a href="#usage">Usage</a> •
+    <a href="#development">Development</a> •
+    <a href="#contributing">Contributing</a>
   </p>
 </div>
 
-## Table of Contents
+## Overview
 
-- [Description](#description)
-- [What's Included](#whats-included)
-- [Prerequisites](#prerequisites)
-- [Quick Start](#quick-start)
-- [Tags](#tags)
-- [Platform Support](#platform-support)
-- [Usage](#usage)
-- [Examples](#examples)
-- [Customization](#customization)
-- [Build & Refresh Schedule](#build--refresh-schedule)
-- [Security](#security)
-- [Related Images](#related-images)
-- [Contributing](#contributing)
-- [License](#license)
+A Terraform DigitalOcean Docker image that extends the [`hansohn/terraform`](https://hub.docker.com/r/hansohn/terraform)
+image with the DigitalOcean CLI (`doctl`). Tool versions are pinned in the Dockerfile and kept current through
+dependency-update PRs. The image is rebuilt and published to Docker Hub weekly to pick up base-image security
+patches.
 
-## Description
+## Highlights
 
-Welcome to my Terraform DigitalOcean Docker repo. This image extends the
-[terraform](https://github.com/hansohn/terraform-docker) image with
-DigitalOcean-specific tooling, built with Terraform development and CI/CD in
-mind. It bundles the DigitalOcean CLI (`doctl`) on top of the base Terraform
-toolchain. Tool versions are pinned in the Dockerfile and kept current through
-dependency-update PRs; the image is rebuilt and published to Docker Hub weekly
-(Mondays) to pick up base-image security patches.
+Built on [hansohn/terraform](https://hub.docker.com/r/hansohn/terraform), which provides:
 
-## What's Included
+- **[terraform](https://github.com/hashicorp/terraform)** // Safely and predictably create, change and improve infrastructure
+- **[terragrunt](https://github.com/gruntwork-io/terragrunt)** // A thin wrapper for Terraform with extra tools for working with multiple modules
+- **[terraform-docs](https://github.com/terraform-docs/terraform-docs)** // Generate documentation from Terraform modules in various output formats
+- **[tflint](https://github.com/terraform-linters/tflint)** // A pluggable Terraform linter
+- **[trivy](https://github.com/aquasecurity/trivy)** // Security scanner for your Terraform code
 
-This image builds on [hansohn/terraform](https://hub.docker.com/r/hansohn/terraform),
-which provides:
+Added by this image:
 
-- [terraform](https://github.com/hashicorp/terraform): Software tool that enables you to safely and predictably create, change, and improve infrastructure
-- [terragrunt](https://github.com/gruntwork-io/terragrunt): A thin wrapper for Terraform that provides extra tools for working with multiple Terraform modules
-- [terraform-docs](https://github.com/terraform-docs/terraform-docs): Generate documentation from Terraform modules in various output formats
-- [tflint](https://github.com/terraform-linters/tflint): A Pluggable Terraform Linter
-- [trivy](https://github.com/aquasecurity/trivy): Security scanner for your Terraform code
-
-On top of that base, this image adds:
-
-- [doctl](https://docs.digitalocean.com/reference/doctl/): The official DigitalOcean command line interface (CLI), with bash completion pre-configured
+- **[doctl](https://docs.digitalocean.com/reference/doctl/)** // The official DigitalOcean command line interface (CLI), with bash completion pre-configured
+- **Multi-platform** // `linux/amd64` and `linux/arm64`, with provenance attestations and an SBOM
 
 ## Prerequisites
 
 - Docker 20.10 or later
 - Docker Buildx with BuildKit (required for multi-platform builds and the
   build cache mounts the Dockerfile relies on)
+- For `make lint` only: [yamllint](https://yamllint.readthedocs.io/),
+  [actionlint](https://github.com/rhysd/actionlint) and [zizmor](https://docs.zizmor.sh/)
 
 ## Quick Start
 
@@ -74,11 +62,20 @@ docker run -it --rm hansohn/terraform-digitalocean:latest terraform version
 docker run -it --rm -v $(pwd):/workspace -w /workspace hansohn/terraform-digitalocean:latest terraform plan
 ```
 
-## Tags
+## Usage
+
+Run a shell in the latest published image:
+
+```bash
+docker run -it --rm hansohn/terraform-digitalocean:latest /bin/bash
+```
+
+### Tags
 
 Docker images are tagged based on the pinned version of Terraform they include
 (inherited from the base image). A single Terraform version is published at a
-time, and it receives the full set of tags below:
+time (the version pinned in the Dockerfile), and it receives the full set of
+tags below:
 
 ```
 # tag formats (for a pinned Terraform version of e.g. 1.15.7)
@@ -88,10 +85,10 @@ hansohn/terraform-digitalocean:1.15          the 1.15.x line
 hansohn/terraform-digitalocean:1.15.7        the exact version
 ```
 
-For reproducibility, pin by digest (`hansohn/terraform-digitalocean@sha256:...`);
-every image ships provenance attestations and an SBOM bound to that digest.
+For reproducibility, pin by digest (`hansohn/terraform-digitalocean@sha256:...`); every image
+ships provenance attestations and an SBOM bound to that digest.
 
-## Platform Support
+### Platform Support
 
 This image supports multiple platforms:
 
@@ -100,75 +97,37 @@ This image supports multiple platforms:
 
 Docker will automatically pull the correct architecture for your system.
 
-## Usage
+### Examples
 
-Published images can be run using the following syntax:
-
-```bash
-# run latest published version
-docker run -it --rm hansohn/terraform-digitalocean:latest /bin/bash
-```
-
-Local images can be built and run using the following syntax:
-
-```bash
-# build and run local image
-make
-```
-
-Additionally, a Makefile has been included in this repo to assist with common
-development-related functions. I've included the following make targets for
-convenience:
-
-```
-Available targets:
-
-  clean                               Clean everything
-  dev                                 Initialize development environment
-  docker/build                        Docker build image
-  docker/check                        Check if Docker daemon is running
-  docker/clean                        Docker clean build images
-  docker/lint                         Lint Dockerfile
-  docker/push                         Docker push image
-  docker/run                          Docker run image
-  help                                Help screen
-  help/all                            Display help for all targets
-  help/short                          This help short screen
-```
-
-## Examples
-
-### Initialize Terraform
+#### Initialize Terraform
 
 ```bash
 docker run -it --rm -v $(pwd):/workspace -w /workspace \
   hansohn/terraform-digitalocean:latest terraform init
 ```
 
-### Run the DigitalOcean CLI
+#### Run the DigitalOcean CLI
 
 ```bash
 docker run -it --rm -e DIGITALOCEAN_ACCESS_TOKEN \
   hansohn/terraform-digitalocean:latest doctl account get
 ```
 
-### Generate Documentation
+#### Generate Documentation
 
 ```bash
 docker run -it --rm -v $(pwd):/docs -w /docs \
   hansohn/terraform-digitalocean:latest terraform-docs markdown . > README.md
 ```
 
-### Run Security Scan
+#### Run Security Scan
 
 ```bash
 docker run -it --rm -v $(pwd):/src -w /src \
   hansohn/terraform-digitalocean:latest trivy config .
 ```
 
-## Customization
-
-### Utilities
+## Configuration
 
 Utility versions are pinned in the [Dockerfile](Dockerfile) and kept current
 through automated dependency-update PRs. For a local build you can override any
@@ -185,13 +144,42 @@ DOCTL_VERSION=1.163.0 make docker/build
 > **Note:** Builds require BuildKit (the default in modern Docker). The Dockerfile
 > uses BuildKit cache mounts, so `DOCKER_BUILDKIT=0` is not supported.
 
-## Build & Refresh Schedule
+## Development
+
+```bash
+make         # hadolint, build and run the local image (same as make dev)
+make lint    # run yamllint, actionlint and zizmor
+make help    # list targets
+```
+
+```bash
+Available targets:
+
+  clean                               Clean everything
+  dev                                 Initialize development environment
+  docker/build                        Docker build image
+  docker/check                        Check if Docker daemon is running
+  docker/clean                        Docker clean build images
+  docker/lint                         Lint Dockerfile
+  docker/push                         Docker push image
+  docker/run                          Docker run image
+  help                                Help screen
+  help/all                            Display help for all targets
+  help/short                          This help short screen
+  lint                                Run all linters
+  lint/actions                        Lint and audit GitHub Actions workflows
+  lint/yaml                           Lint YAML files
+```
+
+> **Tip:** Add a `## Help text` comment above a target to list it in `make help`.
+
+### Build & Refresh Schedule
 
 Images are automatically:
 
 - **Built and linted** on every push, including `main` (multi-platform, without publishing)
 - **Published** when a version tag is pushed
-- **Refreshed** every Monday at 9am UTC, rebuilding `main` so merged dependency updates and base-image security patches reach Docker Hub — two hours after the `hansohn/terraform` base image refreshes, so this image picks it up the same morning
+- **Refreshed** every Monday at 09:17 UTC, rebuilding `main` so merged dependency updates and base-image security patches reach Docker Hub. This is two hours after the `hansohn/terraform` base image refreshes, so this image picks it up the same morning
 
 Pushes to `main` are built for verification but not published. Merged
 dependency updates ship on the next weekly refresh, or immediately if you cut
@@ -199,10 +187,12 @@ a release tag.
 
 ## Security
 
-- Images include provenance attestations and SBOM (Software Bill of Materials)
+To report a vulnerability, see the [Security Policy](https://github.com/hansohn/.github/blob/HEAD/SECURITY.md).
+Do not open a public issue.
+
+- Images include provenance attestations and an SBOM (Software Bill of Materials)
 - The `doctl` release archive is checksum-verified at build time
 - Published images are scanned for vulnerabilities with Trivy
-- Security vulnerabilities? See our [Security Policy](https://github.com/hansohn/.github/blob/HEAD/SECURITY.md)
 
 ## Related Images
 
@@ -214,20 +204,22 @@ cloud-specific Terraform images layer on top of `hansohn/terraform`.
 | Provider | Repo | Image |
 | :------: | ---- | ----- |
 | <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/terraform/terraform-original.svg" alt="Terraform" width="20" height="20"> | [terraform-docker](https://github.com/hansohn/terraform-docker) | [`hansohn/terraform`](https://hub.docker.com/r/hansohn/terraform) |
-| <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/amazonwebservices/amazonwebservices-plain-wordmark.svg" alt="AWS" width="20" height="20"> | [terraform-aws-docker](https://github.com/hansohn/terraform-aws-docker) | [`hansohn/terraform-aws`](https://hub.docker.com/r/hansohn/terraform-aws) |
+| <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/amazonwebservices/amazonwebservices-plain.svg" alt="AWS" width="20" height="20"> | [terraform-aws-docker](https://github.com/hansohn/terraform-aws-docker) | [`hansohn/terraform-aws`](https://hub.docker.com/r/hansohn/terraform-aws) |
 | <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/azure/azure-original.svg" alt="Azure" width="20" height="20"> | [terraform-azure-docker](https://github.com/hansohn/terraform-azure-docker) | [`hansohn/terraform-azure`](https://hub.docker.com/r/hansohn/terraform-azure) |
 | <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/digitalocean/digitalocean-original.svg" alt="DigitalOcean" width="20" height="20"> | [terraform-digitalocean-docker](https://github.com/hansohn/terraform-digitalocean-docker) | [`hansohn/terraform-digitalocean`](https://hub.docker.com/r/hansohn/terraform-digitalocean) |
 | <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/googlecloud/googlecloud-original.svg" alt="Google Cloud" width="20" height="20"> | [terraform-google-docker](https://github.com/hansohn/terraform-google-docker) | [`hansohn/terraform-google`](https://hub.docker.com/r/hansohn/terraform-google) |
-| <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/amazonwebservices/amazonwebservices-plain-wordmark.svg" alt="AWS" width="20" height="20"> | [cloudformation-docker](https://github.com/hansohn/cloudformation-docker) | [`hansohn/cloudformation`](https://hub.docker.com/r/hansohn/cloudformation) |
+| <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/amazonwebservices/amazonwebservices-plain.svg" alt="AWS" width="20" height="20"> | [cloudformation-docker](https://github.com/hansohn/cloudformation-docker) | [`hansohn/cloudformation`](https://hub.docker.com/r/hansohn/cloudformation) |
 
 ## Contributing
 
-Contributions are welcome! Please see our [Contributing Guide](.github/CONTRIBUTING.md) for details.
+Contributions are welcome. See the [Contributing Guide](.github/CONTRIBUTING.md)
+for the full workflow. Use Conventional Commit PR titles, which CI checks.
 
-- Report bugs via [Issues](https://github.com/hansohn/terraform-digitalocean-docker/issues)
+- Report bugs via [Bug Reports](https://github.com/hansohn/terraform-digitalocean-docker/issues/new?template=bug-report.yml)
 - Request features via [Feature Requests](https://github.com/hansohn/terraform-digitalocean-docker/issues/new?template=feature-request.yml)
-- Submit PRs following our [PR Template](https://github.com/hansohn/.github/blob/HEAD/PULL_REQUEST_TEMPLATE.md)
+- Ask for help via [Support Requests](https://github.com/hansohn/terraform-digitalocean-docker/issues/new?template=support-request.yml)
+- Follow the [Code of Conduct](https://github.com/hansohn/.github/blob/HEAD/CODE_OF_CONDUCT.md)
 
 ## License
 
-This project is licensed under the terms specified in [LICENSE](LICENSE).
+Apache-2.0. See [LICENSE](LICENSE).
